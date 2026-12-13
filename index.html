@@ -1,0 +1,1171 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مولد فرکانس">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1A2140">
+<title>مولد فرکانس</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+:root{
+  --bg:#EDF0F7;--ink:#1A2140;--muted:#5E6785;--line:#D2D8EA;--field:#FFFFFF;
+  --accent:#4B3FD1;--accent-ink:#FFFFFF;--chip:#DDE2F4;--chip-on:#4B3FD1;--chip-on-ink:#fff;
+  --stage:#1A2140;--stage-ink:#F1F2FF;--stage-mute:#9AA3C7;--wave:#A9A2FF;
+  color-scheme:light;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#12152A;--ink:#E8EBFA;--muted:#9AA3C7;--line:#2C3360;--field:#1B2040;
+    --accent:#8C84FF;--accent-ink:#12152A;--chip:#232948;--chip-on:#8C84FF;--chip-on-ink:#12152A;
+    --stage:#0B0E1F;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12152A;--ink:#E8EBFA;--muted:#9AA3C7;--line:#2C3360;--field:#1B2040;
+  --accent:#8C84FF;--accent-ink:#12152A;--chip:#232948;--chip-on:#8C84FF;--chip-on-ink:#12152A;
+  --stage:#0B0E1F;color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Vazirmatn",Tahoma,"Segoe UI",sans-serif;line-height:1.7;-webkit-text-size-adjust:100%}
+main{max-width:560px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:1.15rem;font-weight:800;margin:4px 2px 14px}
+h2{font-size:.95rem;font-weight:600;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.stage{background:var(--stage);color:var(--stage-ink);border-radius:24px;padding:18px 18px 16px}
+.stage canvas{display:block;width:100%;height:110px}
+.now{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:6px}
+.freq{font-size:3rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.freq small{font-size:1rem;font-weight:400;color:var(--stage-mute);margin-inline-start:6px}
+.meta{font-size:.85rem;color:var(--stage-mute);text-align:left}
+.bar{height:4px;background:rgba(255,255,255,.14);border-radius:4px;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--wave);transform-origin:right}
+.hint{font-size:.8rem;color:var(--stage-mute);min-height:1.4em;margin:8px 0 0}
+
+.controls{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin:14px 0 6px}
+.btn{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:12px 10px;font-weight:600}
+.btn.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-size:1.05rem}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+section{margin-top:26px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.field{background:var(--field);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.field:disabled{opacity:.5}
+label{font-size:.9rem;color:var(--muted)}
+.presets{display:flex;gap:6px}
+.presets .btn{padding:6px 12px;font-weight:400;font-size:.9rem}
+.presets .btn[aria-pressed="true"]{background:var(--chip-on);color:var(--chip-on-ink);border-color:var(--chip-on)}
+.dur{width:84px;text-align:center}
+.sw{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:.95rem;color:var(--ink)}
+.sw input{width:20px;height:20px;accent-color:var(--accent)}
+input[type=range]{accent-color:var(--accent);flex:1;min-width:120px}
+
+.add .field{flex:1}
+.head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.count{font-size:.85rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;padding:0;list-style:none;min-height:40px}
+.chip{display:inline-flex;align-items:center;background:var(--chip);border-radius:999px;overflow:hidden}
+.chip button{background:none;border:0;padding:6px 12px;font-variant-numeric:tabular-nums}
+.chip button.x{padding:6px 10px 6px 4px;color:var(--muted);font-size:1.05rem;line-height:1}
+.chip.on{background:var(--chip-on);color:var(--chip-on-ink)}
+.empty{color:var(--muted);font-size:.9rem}
+.msg{min-height:1.6em;font-size:.88rem;color:var(--muted);margin:8px 2px 0}
+.bulk{margin-top:10px}.bulk summary{cursor:pointer;color:var(--muted);font-size:.9rem}.bulk textarea{display:block;width:100%;margin:10px 0;resize:vertical}.bulk .btn{padding:8px 16px;font-size:.92rem}
+.bgrow{display:grid;grid-template-columns:1fr 110px;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.bgrow .sw{margin:0}
+.waves{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.waves label{display:flex;gap:6px;align-items:center;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.92rem;color:var(--ink)}.waves input{accent-color:var(--accent)}
+.vlist{display:flex;flex-direction:column;margin:6px 0 4px}.vlist label{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line);font-size:.95rem}.vlist input{width:20px;height:20px;accent-color:var(--accent)}
+.grp{flex:0 0 100%;font-size:.85rem;color:var(--muted);margin-top:8px}.chip.rv{outline:2px dashed var(--accent);outline-offset:-2px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tab{flex:1 1 auto;min-width:72px;border:1.5px solid var(--line);background:transparent;border-radius:12px;padding:8px 4px;font-size:.9rem}.tab[aria-selected="true"]{background:var(--chip-on);color:var(--chip-on-ink);border-color:var(--chip-on)}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+.tools .btn{padding:8px 16px;font-weight:400;font-size:.92rem}
+</style>
+</head>
+<body>
+<main>
+  <h1>مولد فرکانس</h1>
+
+  <div class="stage">
+    <canvas id="wave" aria-hidden="true"></canvas>
+    <div class="now">
+      <div class="freq" id="freq" aria-live="polite">—<small>هرتز</small></div>
+      <div class="meta"><div id="pos">آماده پخش</div><div id="left"></div></div>
+    </div>
+    <div class="bar"><i id="prog"></i></div>
+    <p class="hint" id="hint"></p>
+  </div>
+
+  <div class="controls">
+    <button class="btn main" id="primary">پخش</button>
+    <button class="btn" id="next" disabled>بعدی</button>
+    <button class="btn" id="stop" disabled>توقف</button>
+  </div>
+
+  <section>
+    <h2>زمان پخش هر فرکانس</h2>
+    <div class="row" style="margin-top:10px">
+      <div class="presets" id="presets">
+        <button class="btn" data-s="138" aria-pressed="false">۱۳۸ ثانیه</button>
+        <button class="btn" data-s="52" aria-pressed="false">۵۲ ثانیه</button>
+        <button class="btn" data-s="72" aria-pressed="false">۷۲ ثانیه</button>
+      </div>
+      <input class="field dur" id="dur" inputmode="decimal" aria-label="زمان پخش به ثانیه" value="۳۸">
+      <label for="dur">ثانیه</label>
+    </div>
+    <label class="sw"><input type="checkbox" id="loop"> تکرار کل فهرست پس از پایان</label>
+    <div class="row" style="margin-top:12px">
+      <label class="sw" style="margin:0"><input type="checkbox" id="tmr"> تایمر پایان پخش (فهرست تا آخر تایمر تکرار می‌شود)</label>
+      <input class="field dur" id="tmin" inputmode="numeric" value="۳۰" aria-label="مدت تایمر به دقیقه">
+      <label for="tmin">دقیقه</label>
+    </div>
+    <label class="sw"><input type="checkbox" id="pp"> رفت‌وبرگشتی: بعد از آخرین عدد، از آخر به اول و دوباره از اول به آخر (با تایمر یا تکرار)</label>
+    <div class="waves" id="waves" role="radiogroup" aria-label="نوع موج">
+      <label><input type="radio" name="w" value="sine" checked> سینوسی</label>
+      <label><input type="radio" name="w" value="triangle"> مثلثی</label>
+      <label><input type="radio" name="w" value="square"> مربعی</label>
+      <label><input type="radio" name="w" value="sawtooth"> دندانه‌ای</label>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <label for="vol">صدا</label>
+      <input type="range" id="vol" min="0" max="100" value="50">
+    </div>
+    <label class="sw"><input type="checkbox" id="lock" checked> روش جایگزین قفل صفحه: اگر با قفل‌شدن صفحه صدا قطع شد، روشن کنید (ممکن است نویز بدهد)</label>
+    <label class="sw"><input type="checkbox" id="anim"> انیمیشن موج (باتری و گرمای بیشتر)</label>
+  </section>
+
+  <section>
+    <div class="head"><h2>صدای پس‌زمینه</h2><span class="count">همراه پخش فرکانس‌ها</span></div>
+    <div id="bglist"></div>
+  </section>
+
+  <section>
+    <div class="head"><h2>بخش‌های فرکانس</h2><span class="count" id="count"></span></div>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <input class="field" id="pname" dir="auto" maxlength="40" autocomplete="off" aria-label="نام این بخش" style="width:100%;margin-bottom:12px">
+    <div class="row add">
+      <input class="field" id="add" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="یک فرکانس بنویسید، مثلاً ۴۳۲" aria-label="فرکانس به هرتز">
+      <button class="btn" id="addBtn">افزودن</button>
+    </div>
+    <p class="msg" id="msg" aria-live="polite">عدد را بنویسید و «افزودن» یا Enter بزنید؛ صفحه‌کلید باز می‌ماند.</p>
+    <details class="bulk">
+      <summary>افزودن چندتایی یا چسباندن فهرست</summary>
+      <textarea class="field" id="bulk" rows="4" placeholder="هر فرکانس در یک خط" aria-label="چند فرکانس، هر کدام در یک خط"></textarea>
+      <button class="btn" id="bulkBtn">افزودن همه</button>
+    </details>
+    <label class="sw"><input type="checkbox" id="sort"> مرتب‌سازی این بخش از پایین به بالا</label>
+    <ul class="chips" id="pchips"></ul>
+    <div class="tools" id="copyrow">
+      <button class="btn" id="copyBtn">کپی این بخش</button>
+      <button class="btn" id="pasteBtn">چسباندن در این بخش</button>
+    </div>
+    <div class="tools" style="margin-top:10px">
+      <button class="btn" id="playPart">پخش فقط این بخش</button>
+      <button class="btn" id="clear">پاک‌کردن این بخش</button>
+      <button class="btn" id="delPart">حذف این بخش</button>
+      <button class="btn" id="delAll">پاک‌کردن همهٔ بخش‌ها</button>
+      <button class="btn" id="save">ذخیره همه</button>
+    </div>
+    <p class="msg" id="syncst"></p>
+    <details class="bulk">
+      <summary>پشتیبان کامل (کپی و بازیابی همهٔ بخش‌ها و تنظیمات)</summary>
+      <textarea class="field" id="bk" rows="4" placeholder="برای بازیابی، متن پشتیبان را اینجا بچسبانید" aria-label="متن پشتیبان کامل"></textarea>
+      <div class="tools" style="margin-top:8px"><button class="btn" id="bkCopy">کپی پشتیبان</button><button class="btn" id="bkRestore">بازیابی از متن</button></div>
+    </details>
+  </section>
+
+  <section>
+    <div class="head"><h2>انتخاب بخش‌ها برای پخش</h2><span class="count" id="qcount"></span></div>
+    <div class="tools" style="margin-bottom:10px"><button class="btn" id="selAll">همه</button><button class="btn" id="selNone">هیچ‌کدام</button><button class="btn" id="delUnsel">حذف بخش‌های انتخاب‌نشده</button></div>
+    <div class="vlist" id="sel"></div>
+    <div class="waves" id="combo" role="radiogroup" aria-label="روش پخش بخش‌ها">
+      <label><input type="radio" name="cm" value="seq" checked> پشت‌سرهم (به ترتیب بخش‌ها)</label>
+      <label><input type="radio" name="cm" value="merge"> ادغام (یکی، مرتب، بدون تکرار)</label>
+    </div>
+    <label class="sw"><input type="checkbox" id="only38"> فرکانس‌های ۳۸ (عددهای دارای ۳ و ۸)</label>
+    <div class="waves" role="radiogroup" aria-label="روش فرکانس‌های ۳۸">
+      <label><input type="radio" name="m38" value="def" checked> پیش‌فرض: همهٔ عددهای فهرست</label>
+      <label><input type="radio" name="m38" value="col"> جمع‌آوری ۳ و ۸دارها از بخش‌های تیک‌خورده</label>
+    </div>
+    <label class="sw"><input type="checkbox" id="rev38"> معکوس‌ها کنار هم پخش شوند (abc سپس cba)</label>
+    <label class="sw"><input type="checkbox" id="onlyprime"> اعداد اول (Prime)</label>
+    <div class="waves" role="radiogroup" aria-label="روش اعداد اول">
+      <label><input type="radio" name="mpr" value="def" checked> پیش‌فرض: همهٔ اعداد اول ۱ تا ۴۴۱</label>
+      <label><input type="radio" name="mpr" value="col"> جمع‌آوری اعداد اول از بخش‌های تیک‌خورده</label>
+    </div>
+    <label class="sw"><input type="checkbox" id="solfT"> فرکانس‌های سولفژیو (ثابت، ۹ عدد)</label>
+    <label class="sw"><input type="checkbox" id="rangeT"> فقط فرکانس‌های ۴۵۰ تا ۶۵۰ از بخش‌های تیک‌خورده</label>
+    <label class="sw"><input type="checkbox" id="pr650T"> اعداد اول ۴۵۰ تا ۶۵۰ (پیش‌فرض)</label>
+    <label class="sw"><input type="checkbox" id="s10T"> فرکانس‌های ۴۵۰ تا ۶۵۰ با فاصلهٔ ۱۰ (۴۵۰، ۴۶۰، ۴۷۰ … ۶۵۰)</label>
+    <label class="sw"><input type="checkbox" id="revnum"> جمع‌کردن اعداد هم‌چینش (ABC، ACB، BAC، BCA، CAB، CBA؛ دو و سه رقمی) از بخش‌های تیک‌خورده</label>
+    <div class="vlist" id="plists"></div>
+    <ul class="chips" id="chips"></ul>
+  </section>
+</main>
+
+<audio id="bg" playsinline></audio>
+<script>
+(function(){ var fl = document.createElement('link'); fl.rel = 'stylesheet'; fl.href = 'https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap'; document.head.appendChild(fl); })();
+(function(){
+  var MAXHZ = 20000;
+  var F38 = [138,183,238,283,308,318,328,338,348,358,368,378,380,381,382,383,384,385,386,387,388,389,398,438,483,538,583,638,683,738,783,803,813,823,830,831,832,833,834,835,836,837,838,839,843,853,863,873,883,893,938,983];
+  var P441 = [];
+  (function(){ for (var n = 2; n <= 441; n++){ var ok = true; for (var d = 2; d * d <= n; d++) if (n % d === 0){ ok = false; break; } if (ok) P441.push(n); } })();
+  var PN = {f38:'فرکانس‌های ۳۸', p441:'اعداد اول ۱ تا ۴۴۱'};
+  var SOLF = [174, 285, 396, 417, 528, 639, 741, 852, 963];
+  var PR650 = (function(){ var o = []; for (var n = 450; n <= 650; n++){ var ok = true; for (var d = 2; d * d <= n; d++) if (n % d === 0){ ok = false; break; } if (ok) o.push(n); } return o; })();
+  var S10 = (function(){ var o = []; for (var n = 450; n <= 650; n += 10) o.push(n); return o; })();
+  var PLISTS = [{id:'f38', n:'فهرست پیش‌فرض ۳۸', a:F38, edit:true, add:true}, {id:'p441', n:'فهرست پیش‌فرض اعداد اول ۱ تا ۴۴۱', a:P441, edit:true, add:false}, {id:'solf', n:'فرکانس‌های سولفژیو', a:SOLF, edit:false, add:false}, {id:'pr650', n:'اعداد اول ۴۵۰ تا ۶۵۰', a:PR650, edit:true, add:false}, {id:'s10', n:'فرکانس‌های ۴۵۰ تا ۶۵۰ با فاصلهٔ ۱۰', a:S10, edit:true, add:false}];
+  var plist = {f38: F38.slice(), solf: SOLF.slice(), p441: P441.slice(), pr650: PR650.slice(), s10: S10.slice()}, openP = {};
+  function newP441(){ return {raw:P441.slice(), sort:false, name:'اعداد اول ۱ تا ۴۴۱', preset:'p441'}; }
+  function newF38(){ return {raw:F38.slice(), sort:false, name:'فرکانس‌های ۳۸', preset:'f38'}; }
+  var $ = function(s){ return document.querySelector(s); };
+  var freqs = [], idx = -1, state = 'idle', elapsed = 0, last = 0;
+  var dur = 38, loop = false, vol = 0.5;
+  var ctx = null, master = null, cur = null, phase = 0, msgTimer = null;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var KEY = 'hz-generator-v1';
+  var fade = null, tEnd = null, timerOn = false, tmin = 30;
+  var parts = [{raw:[],sort:false},{raw:[],sort:false},{raw:[],sort:false}], act = 0, presetSel = {f38:false, solf:false, p441:false, pr650:false, s10:false}, sel = [true,false,false], combo = 'seq', comp = null, mdest = null, lockMode = !(window.claude && window.claude.use), revNums = false, keepEl = null, userURL = null, userEl = null, userLoop = true, idleT = null, only38 = false, onlyPrime = false, mode38 = 'def', modePrime = 'def', rev38 = false, pingpong = false, curDir = 1, cnt38 = 0, cntPr = 0, rangeOn = false, cntR = 0, rev = null, wave = 'sine', bgOn = {}, bgVol = {}, bgRun = {}, bgBus = null, noiseBufs = {};
+  var LV = {sine:1, triangle:1, square:0.35, sawtooth:0.45};
+  function pname(i){ var n = (parts[i].name || '').trim(); return n || PN[parts[i].preset] || 'بخش ' + fmt(i + 1); }
+  var coll = (typeof Intl !== 'undefined' && Intl.Collator) ? new Intl.Collator('en', {numeric:true, sensitivity:'base'}) : null;
+  function skey(i){ var n = (parts[i].name || '').trim(); return n || PN[parts[i].preset] || 'بخش ' + (i + 1); }
+  function ord(){
+    return parts.map(function(_, i){ return i; }).sort(function(a, b){
+      var x = skey(a), y = skey(b), c = coll ? coll.compare(x, y) : (x.toLowerCase() < y.toLowerCase() ? -1 : x.toLowerCase() > y.toLowerCase() ? 1 : 0);
+      return c || a - b;
+    });
+  }
+  /* اعداد دو و سه رقمی که چینش دیگرِ همان ارقام (ABC، ACB، BAC، ...) هم در بخش‌ها هست؛ از هر بخشی که باشند */
+  function familyNumbers(lists){
+    var g = {};
+    lists.forEach(function(a){ a.forEach(function(v){
+      if (v % 1 || v < 10 || v > 999) return;
+      var k = String(v).split('').sort().join('');
+      (g[k] = g[k] || {})[v] = 1;
+    }); });
+    var fams = Object.keys(g).map(function(k){ return Object.keys(g[k]).map(Number).sort(function(x, y){ return x - y; }); })
+      .filter(function(a){ return a.length > 1; });
+    fams.sort(function(x, y){ return x[0] - y[0]; });
+    return {list: [].concat.apply([], fams), fams: fams.length};
+  }
+  function mirrorOrder(list){
+    var has = {}; list.forEach(function(v){ has[v] = 1; });
+    var used = {}, out = [];
+    list.forEach(function(v){
+      if (used[v]) return;
+      used[v] = 1; out.push(v);
+      if (v % 1) return;
+      var r = parseInt(String(v).split('').reverse().join(''), 10);
+      if (r !== v && has[r] && !used[r]){ used[r] = 1; out.push(r); }
+    });
+    return out;
+  }
+  function isPrime(v){ if (v % 1 || v < 2) return false; if (v < 4) return true; if (v % 2 === 0) return false; for (var i = 3; i * i <= v; i += 2) if (v % i === 0) return false; return true; }
+  function has38(v){ var t = String(v).replace('.', ''); return t.indexOf('3') >= 0 && t.indexOf('8') >= 0; }
+  function sortedCopy(a){ return a.slice().sort(function(x, y){ return x - y; }); }
+  var groups = [], revSet = {}, famInfo = {n:0, fams:0};
+  function rebuild(){
+    var ps = [], names = [], pool = [];
+    ord().forEach(function(i){
+      if (!sel[i]) return;
+      var p = parts[i];
+      pool.push(p.raw);
+      ps.push(p.sort ? sortedCopy(p.raw) : p.raw.slice()); names.push(pname(i));
+    });
+    var nParts = ps.length;
+    revSet = {}; famInfo = {n:0, fams:0};
+    if (revNums){
+      if (!pool.length) parts.forEach(function(q){ pool.push(q.raw); });
+      var fm = familyNumbers(pool);
+      famInfo = {n: fm.list.length, fams: fm.fams};
+      fm.list.forEach(function(v){ revSet[v] = 1; });
+      ps = [fm.list.slice()]; names = ['هم‌رقم‌ها (ABC، ACB، BAC…)']; nParts = 0;
+    }
+    var allv = {}; parts.forEach(function(q, i){ if (!sel[i]) return; q.raw.forEach(function(v){ allv[v] = 1; }); });
+    var allList = sortedCopy(Object.keys(allv).map(Number));
+    cnt38 = 0; cntPr = 0;
+    if (only38){
+      var a38 = mode38 === 'col' ? allList.filter(has38) : plist.f38.slice();
+      if (rev38) a38 = mirrorOrder(a38);
+      cnt38 = a38.length; ps.push(a38); names.push(mode38 === 'col' ? 'عددهای ۳ و ۸ (جمع‌آوری از بخش‌های تیک‌خورده)' : 'فرکانس‌های ۳۸ (پیش‌فرض)');
+    }
+    if (onlyPrime){
+      var aPr = modePrime === 'col' ? allList.filter(isPrime) : plist.p441.slice();
+      cntPr = aPr.length; ps.push(aPr); names.push(modePrime === 'col' ? 'اعداد اول (جمع‌آوری از بخش‌های تیک‌خورده)' : 'اعداد اول ۱ تا ۴۴۱ (پیش‌فرض)');
+    }
+    cntR = 0;
+    if (rangeOn){
+      var aR = allList.filter(function(v){ return v >= 450 && v <= 650; });
+      cntR = aR.length; ps.push(aR); names.push('فرکانس‌های ۴۵۰ تا ۶۵۰ (از بخش‌های تیک‌خورده)');
+    }
+    if (nParts && ((only38 && mode38 === 'col') || (onlyPrime && modePrime === 'col') || rangeOn)){ ps.splice(0, nParts); names.splice(0, nParts); nParts = 0; }
+    if (presetSel.solf){ ps.push(SOLF.slice()); names.push('فرکانس‌های سولفژیو'); }
+    if (presetSel.pr650){ ps.push(plist.pr650.slice()); names.push('اعداد اول ۴۵۰ تا ۶۵۰'); }
+    if (presetSel.s10){ ps.push(plist.s10.slice()); names.push('فرکانس‌های ۴۵۰ تا ۶۵۰ (فاصلهٔ ۱۰)'); }
+    if (combo === 'merge'){
+      var seen = {}, out = [];
+      ps.forEach(function(a){ a.forEach(function(v){ if (!seen[v]){ seen[v] = 1; out.push(v); } }); });
+      freqs = sortedCopy(out); if (rev38 && only38) freqs = mirrorOrder(freqs);
+      groups = [{n:'ادغام‌شده (مرتب، بدون تکرار)', a:freqs}];
+    } else {
+      freqs = [].concat.apply([], ps);
+      groups = ps.map(function(a, k){ return {n:names[k], a:a}; });
+    }
+  }
+
+  var nf = (typeof Intl !== 'undefined' && Intl.NumberFormat) ? new Intl.NumberFormat('fa-IR', {useGrouping:false, maximumFractionDigits:3}) : null;
+  function fmt(n){ return nf ? nf.format(Number(n)) : String(n); }
+  function toLatin(s){
+    return String(s)
+      .replace(/[۰-۹]/g, function(d){ return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); })
+      .replace(/[٠-٩]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
+      .replace(/[٫\/]/g, '.');
+  }
+  function parse(text){
+    var ok = [], bad = 0;
+    toLatin(text).split(/[\s,،;؛\-‐‑‒–—−|]+/).filter(Boolean).forEach(function(t){
+      var v = /^\d+(\.\d+)?$/.test(t) ? parseFloat(t) : NaN;
+      if (v >= 1 && v <= MAXHZ) ok.push(v); else bad++;
+    });
+    return {ok:ok, bad:bad};
+  }
+  function msg(t, keep){
+    var m = $('#msg'); m.textContent = t; clearTimeout(msgTimer);
+    if (!keep) msgTimer = setTimeout(function(){ m.textContent = ''; }, 5000);
+  }
+
+  /* ---------- audio ---------- */
+  var voice = null, sched = [], audioEl = $('#bg'), FADE = 0.3, MAXSEG = 120;
+  function ensureCtx(){
+    if (ctx) return;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    try{ ctx = new AC({latencyHint:'playback'}); }catch(e){ ctx = new AC(); }
+    master = ctx.createGain(); master.gain.value = vol;
+    bgBus = ctx.createGain(); bgBus.gain.value = 0.5;
+    if (ctx.createMediaStreamDestination){ mdest = ctx.createMediaStreamDestination(); audioEl.srcObject = mdest.stream; }
+    fade = ctx.createGain();
+    comp = ctx.createGain();
+    master.connect(fade); bgBus.connect(fade); fade.connect(comp); route();
+    try{ if (navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
+    ctx.onstatechange = function(){ if (state === 'playing' && ctx.state !== 'running') ctx.resume().catch(function(){}); };
+  }
+  function newVoice(){
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = wave; g.gain.value = 0; o.connect(g); g.connect(master); o.start();
+    voice = {o:o, g:g};
+  }
+  function clearNodes(immediate){
+    sched = [];
+    if (!voice) return;
+    var v = voice, t = ctx.currentTime, run = ctx.state === 'running'; voice = null;
+    try{
+      if (immediate || !run) v.o.stop();
+      else { v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value, t); v.g.gain.linearRampToValueAtTime(0, t + 0.05); v.o.stop(t + 0.07); }
+    }catch(e){}
+    v.o.onended = function(){ try{ v.o.disconnect(); v.g.disconnect(); }catch(x){} };
+  }
+  /* یک نوسان‌ساز و یک تقویت‌کننده برای کل جلسه؛ تغییر فرکانس‌ها فقط رویداد زمان‌بندی است (کم‌مصرف) */
+  function stepIdx(k, d){
+    var n = freqs.length, rep = loop || timerOn;
+    if (pingpong && rep && n > 1){
+      if (d > 0){ return k + 1 < n ? [k + 1, 1] : [k - 1, -1]; }
+      return k - 1 >= 0 ? [k - 1, -1] : [k + 1, 1];
+    }
+    if (k + 1 < n) return [k + 1, 1];
+    return rep ? [0, 1] : null;
+  }
+  function addSegs(k, s, el, d){
+    if (!voice) newVoice();
+    var count = 0, first = true, t0 = s, lvl = LV[wave] || 1, fq = voice.o.frequency, gn = voice.g.gain;
+    while (count < MAXSEG && (count < 2 || s - t0 < 600)){
+      var len = first ? Math.max(0.2, dur - el) : dur, e = s + len;
+      var fi = Math.min(first && el > 0 ? 0.05 : FADE, len / 2), fo = Math.min(FADE, len / 2);
+      fq.setValueAtTime(freqs[k], s);
+      gn.setValueAtTime(0, s);
+      gn.linearRampToValueAtTime(lvl, s + fi);
+      gn.setValueAtTime(lvl, e - fo);
+      gn.linearRampToValueAtTime(0, e);
+      sched.push({s:s, e:e, i:k, off: first ? el : 0, dir:d});
+      s = e; first = false; count++;
+      var nx = stepIdx(k, d); if (!nx) break; k = nx[0]; d = nx[1];
+    }
+  }
+  function schedule(k, el){
+    clearNodes(false);
+    addSegs(k, ctx.currentTime + 0.03, el, curDir);
+    idx = k; elapsed = el;
+  }
+  function extend(){
+    var l = sched[sched.length - 1], nx = stepIdx(l.i, l.dir || 1);
+    if (!nx) return;
+    addSegs(nx[0], l.e, 0, nx[1]);
+  }
+  function applyTimer(){
+    if (!ctx) return;
+    var t = ctx.currentTime;
+    fade.gain.cancelScheduledValues(t); fade.gain.setValueAtTime(1, t);
+    if (timerOn && state !== 'idle'){
+      tEnd = t + tmin * 60;
+      fade.gain.setValueAtTime(1, Math.max(t, tEnd - 3));
+      fade.gain.linearRampToValueAtTime(0, tEnd);
+    } else tEnd = null;
+  }
+  function mmss(r){ var m = Math.floor(r / 60), x = Math.floor(r % 60); return fmt(m) + ':' + (x < 10 ? '۰' : '') + fmt(x); }
+  function silentEl(){
+    if (keepEl) return keepEl;
+    try{
+      var sr = 8000, n = sr, b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
+      var w = function(o, t){ for (var i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+      w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true);
+      v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true);
+      v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+      keepEl = new Audio(URL.createObjectURL(new Blob([b], {type:'audio/wav'}))); keepEl.loop = true;
+    }catch(e){}
+    return keepEl;
+  }
+  function mediaPause(){ audioEl.pause(); if (keepEl) keepEl.pause(); }
+  function route(){
+    if (!ctx || !comp) return;
+    try{ comp.disconnect(); }catch(e){}
+    if (lockMode && mdest) comp.connect(mdest); else comp.connect(ctx.destination);
+    mediaPause(); if (state === 'playing') playEl();
+  }
+  function keepAlive(){ clearTimeout(idleT); idleT = setTimeout(function(){ if (state === 'idle'){ mediaPause(); if (ctx && ctx.state === 'running') ctx.suspend(); } }, 600000); }
+  function playEl(){ clearTimeout(idleT); if (userEl){ var q = userEl.play(); if (q && q.catch) q.catch(function(){}); } var el = (lockMode && mdest) ? audioEl : silentEl(); if (el){ var p = el.play(); if (p && p.catch) p.catch(function(){}); } }
+  function updateMedia(){
+    if (!('mediaSession' in navigator)) return;
+    try{
+      var f = freqs[idx];
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: f != null ? fmt(f) + ' هرتز' : 'مولد فرکانس', artist: 'مولد فرکانس',
+        album: idx >= 0 ? fmt(idx + 1) + ' از ' + fmt(freqs.length) : ''
+      });
+      navigator.mediaSession.playbackState = state === 'playing' ? 'playing' : (state === 'paused' ? 'paused' : 'none');
+    }catch(e){}
+  }
+  function initMedia(){
+    if (!('mediaSession' in navigator)) return;
+    var h = {play:resume, pause:pause, nexttrack:advance, stop:function(){ stop(); }};
+    Object.keys(h).forEach(function(k){ try{ navigator.mediaSession.setActionHandler(k, h[k]); }catch(e){} });
+  }
+
+  /* ---------- transport ---------- */
+  function start(){
+    if (!freqs.length) return;
+    ensureCtx(); ctx.resume(); playEl();
+    state = 'playing'; curDir = 1; schedule(0, 0); startAllBg(); applyTimer();
+    updateMedia(); render();
+  }
+  function pause(){
+    if (state !== 'playing') return;
+    tick(); state = 'paused'; ctx.suspend(); mediaPause(); if (userEl) userEl.pause(); updateMedia(); render();
+  }
+  function resume(){
+    if (state !== 'paused') return;
+    ctx.resume(); playEl(); state = 'playing'; updateMedia(); render();
+  }
+  function stop(done){
+    if (ctx){ clearNodes(true); stopAllBg(); }
+    state = 'idle'; idx = -1; elapsed = 0; if (ctx) applyTimer(); keepAlive(); updateMedia(); render();
+    if (done === true) msg('پخش فهرست تمام شد.');
+  }
+  function jump(k, d){
+    if (state === 'idle') return;
+    if (state === 'paused'){ ctx.resume(); playEl(); state = 'playing'; }
+    curDir = d || 1; schedule(k, 0); updateMedia(); render();
+  }
+  function advance(){
+    if (state === 'idle') return;
+    var nx = stepIdx(idx, curDir);
+    if (!nx) stop(true); else jump(nx[0], nx[1]);
+  }
+  function reschedule(){
+    if (state === 'idle') return;
+    tick();
+    if (state === 'idle') return;
+    if (elapsed >= dur - 0.3) advance(); else schedule(idx, elapsed);
+  }
+  /* موقعیت از ساعت صدا خوانده می‌شود، نه از تایمر مرورگر */
+  function tick(){
+    if (state === 'playing' && ctx){
+      if (ctx.state !== 'running') ctx.resume().catch(function(){});
+      if (lockMode && mdest && audioEl.paused) playEl();
+    }
+    if (state !== 'playing' || !sched.length) { updateTime(); return; }
+    var t = ctx.currentTime, seg = null;
+    if (tEnd !== null && t >= tEnd){ stop(); msg('تایمر تمام شد.'); return; }
+    Object.keys(bgRun).forEach(function(id){ if (bgRun[id].ext) bgRun[id].ext(); });
+    for (var j = 0; j < sched.length; j++){ if (t >= sched[j].s && t < sched[j].e){ seg = sched[j]; break; } }
+    if (!seg){
+      if (t >= sched[sched.length - 1].e){ stop(true); return; }
+      seg = sched[0];
+    }
+    elapsed = Math.max(0, t - seg.s) + seg.off; curDir = seg.dir || 1;
+    if (t > sched[sched.length - 1].e - 300) extend();
+    if (seg.i !== idx){ idx = seg.i; updateMedia(); if (!document.hidden) render(); } else if (!document.hidden) updateTime();
+  }
+  setInterval(tick, 1000);
+  document.addEventListener('visibilitychange', function(){ if (state === 'playing' && ctx.state !== 'running') ctx.resume().catch(function(){}); tick(); if (!document.hidden) render(); });
+
+  /* ---------- background sounds ---------- */
+  function getNoise(kind, secs){
+    var key = kind + secs;
+    if (noiseBufs[key]) return noiseBufs[key];
+    var sr = ctx.sampleRate, n = Math.floor(sr * secs), X = Math.floor(sr * .5), b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0), r = new Float32Array(n + X), i, w;
+    var b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0,last=0;
+    for (i = 0; i < n + X; i++){
+      w = Math.random() * 2 - 1;
+      if (kind === 'white') r[i] = w;
+      else if (kind === 'pink'){
+        b0=.99886*b0+w*.0555179; b1=.99332*b1+w*.0750759; b2=.969*b2+w*.153852; b3=.8665*b3+w*.3104856; b4=.55*b4+w*.5329522; b5=-.7616*b5-w*.016898;
+        r[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.11; b6=w*.115926;
+      } else { last=(last+.02*w)/1.02; r[i]=last*3.5; }
+    }
+    for (i = 0; i < n; i++) d[i] = i < X ? r[i] * (i / X) + r[n + i] * (1 - i / X) : r[i];
+    return (noiseBufs[key] = b);
+  }
+  function mk(c){ return {
+    n:function(k){
+      var m = ctx.createGain(); m.gain.value = .7;
+      [19, 29].forEach(function(sec){
+        var x = ctx.createBufferSource(); x.buffer = getNoise(k, sec); x.loop = true; x.connect(m);
+        x.start(0, Math.random() * sec); c.srcs.push(x);
+      });
+      return m;
+    },
+    r:function(x){ c.srcs.push(x); },
+    v:function(node, amt){ var x = ctx.createGain(); x.gain.value = amt; node.connect(x); x.connect(getRev()); },
+    o:function(t,f){ var o=ctx.createOscillator(); o.type=t; o.frequency.value=f; o.start(); c.srcs.push(o); return o; },
+    f:function(t,f,q){ var x=ctx.createBiquadFilter(); x.type=t; x.frequency.value=f; x.Q.value=q||.7; return x; },
+    g:function(v){ var x=ctx.createGain(); x.gain.value=v; return x; },
+    l:function(f,d,p){ var o=this.o('sine',f), x=this.g(d); o.connect(x); x.connect(p); return o; },
+    c:function(){ for (var i=0;i<arguments.length-1;i++) arguments[i].connect(arguments[i+1]); }
+  }; }
+  function getRev(){
+    if (rev) return rev;
+    var sr = ctx.sampleRate, n = Math.floor(sr * 1), b = ctx.createBuffer(1, n, sr), ch, i, d;
+    for (ch = 0; ch < 1; ch++){ d = b.getChannelData(ch); for (i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.5); }
+    rev = ctx.createConvolver(); rev.buffer = b;
+    var w = ctx.createGain(); w.gain.value = .8; rev.connect(w); w.connect(bgBus);
+    return rev;
+  }
+  var BG = [
+    ['white','نویز سفید',function(h,o){ h.c(h.n('white'),h.g(.3),o); }],
+    ['pink','نویز صورتی',function(h,o){ h.c(h.n('pink'),h.g(.8),o); }],
+    ['brown','نویز قهوه‌ای',function(h,o){ h.c(h.n('brown'),h.g(.9),o); }],
+    ['rain','باران ملایم',function(h,o){ var g=h.g(.2); h.c(h.n('white'),h.f('highpass',600),h.f('lowpass',7500),g,o); h.c(h.n('brown'),h.f('lowpass',300),h.g(.3),o); h.l(.05,.04,g.gain); }],
+    ['ocean','امواج دریا',function(h,o){ var f=h.f('lowpass',650),g=h.g(.45); h.c(h.n('brown'),h.f('highpass',50),f,g,o); h.l(.083,.25,g.gain); h.l(.137,.15,g.gain); h.l(.083,250,f.frequency); var g2=h.g(.03); h.c(h.n('white'),h.f('highpass',2000),h.f('lowpass',6000),g2,o); h.l(.083,.02,g2.gain); }],
+    ['wind','باد آرام',function(h,o){ var f=h.f('bandpass',350,.6),g=h.g(.7); h.c(h.n('pink'),f,g,o); h.l(.04,.3,g.gain); h.l(.09,.15,g.gain); h.l(.04,120,f.frequency); h.l(.11,60,f.frequency); }],
+    ['drone','درون عمیق',function(h,o){ var m=h.g(.5),lp=h.f('lowpass',500); [[73.4,.3],[73.8,.25],[110,.18],[110.3,.12],[146.8,.08]].forEach(function(p){ h.c(h.o('sine',p[0]),h.g(p[1]),m); }); h.c(m,lp,o); h.v(lp,.4); h.l(.03,.2,m.gain); }],
+    ['pad','پد گرم آمبینت',function(h,o){ var m=h.g(.6),lp=h.f('lowpass',1200); [146.8,164.8,220,293.7,440].forEach(function(x){ [-.8,0,.8].forEach(function(dt){ h.c(h.o('sine',x+dt),h.g(.05),m); }); }); h.c(m,lp,o); h.v(lp,.6); h.l(.04,.25,m.gain); }],
+    ['shimmer','پد آسمانی',function(h,o){ var m=h.g(1); [587.3,880,1174.7,1760].forEach(function(x,i){ var g=h.g(.02); h.c(h.o('sine',x),g,m); h.l(.05+i*.025,.018,g.gain); }); h.c(m,o); h.v(m,.9); }],
+    ['bowl','کاسهٔ تبتی',function(h,o){ var m=h.g(1); [[196,.18],[531,.09],[1009,.04]].forEach(function(p,i){ [0,.6].forEach(function(dt){ var g=h.g(.5*p[1]); h.c(h.o('sine',p[0]+dt*(i+1)),g,m); h.l(.1+i*.03,.4*p[1],g.gain); }); }); h.c(m,o); h.v(m,.7); }],
+    ['om','اُم (۱۳۶٫۱ هرتز)',function(h,o){ var m=h.g(.5),f=h.o('sine',136.1); h.c(f,h.g(.3),m); [[272.2,.12],[408.3,.06],[68.05,.2]].forEach(function(p){ h.c(h.o('sine',p[0]),h.g(p[1]),m); }); h.c(m,o); h.v(m,.4); h.l(.2,.8,f.frequency); h.l(.07,.25,m.gain); }],
+    ['user','فایل صوتی خودم (مثلاً مانترا)',function(h,o){
+      if (!userURL) return;
+      var a = new Audio(); a.src = userURL; a.loop = userLoop; a.preload = 'auto';
+      var n = ctx.createMediaElementSource(a); n.connect(o); userEl = a;
+      var pr = a.play(); if (pr && pr.catch) pr.catch(function(){});
+      h.r({stop:function(when){
+        var d = Math.max(0, (when - ctx.currentTime) * 1000);
+        setTimeout(function(){ try{ a.pause(); a.removeAttribute('src'); a.load(); n.disconnect(); }catch(e){} if (userEl === a) userEl = null; }, d);
+      }});
+    }]
+  ];
+  function bgLevel(id){ return (bgVol[id] != null ? bgVol[id] : .5) * .8; }
+  function startBg(i){
+    var id = BG[i][0];
+    if (!ctx || state === 'idle' || bgRun[id]) return;
+    var c = {srcs:[]}, h = mk(c), g = ctx.createGain(); g.gain.value = 0;
+    BG[i][2](h, g); g.connect(bgBus);
+    g.gain.setTargetAtTime(bgLevel(id), ctx.currentTime, .4);
+    bgRun[id] = {g:g, srcs:c.srcs, ext:h.ext};
+  }
+  function stopBg(id, now){
+    var r = bgRun[id]; if (!r) return; delete bgRun[id];
+    var t = ctx.currentTime;
+    r.g.gain.cancelScheduledValues(t); r.g.gain.setTargetAtTime(0, t, now ? .01 : .2);
+    r.srcs.forEach(function(x){ try{ x.stop(t + (now ? .05 : 1)); }catch(e){} });
+  }
+  function startAllBg(){ BG.forEach(function(d, i){ if (bgOn[d[0]]) startBg(i); }); }
+  function stopAllBg(){ Object.keys(bgRun).forEach(function(id){ stopBg(id, true); }); }
+  function buildBg(){
+    var box = $('#bglist');
+    BG.forEach(function(d, i){
+      var id = d[0], row = document.createElement('div'); row.className = 'bgrow';
+      var lb = document.createElement('label'); lb.className = 'sw';
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = id === 'user' ? false : !!bgOn[id];
+      lb.appendChild(cb); lb.appendChild(document.createTextNode(d[1]));
+      var r = document.createElement('input'); r.type = 'range'; r.min = 0; r.max = 100;
+      r.value = Math.round((bgVol[id] != null ? bgVol[id] : .5) * 100);
+      r.setAttribute('aria-label', 'صدای ' + d[1]); r.disabled = !cb.checked;
+      cb.onchange = function(){ bgOn[id] = cb.checked; r.disabled = !cb.checked; if (cb.checked) startBg(i); else if (ctx) stopBg(id); };
+      r.oninput = function(){ bgVol[id] = r.value / 100; if (bgRun[id]) bgRun[id].g.gain.setTargetAtTime(bgLevel(id), ctx.currentTime, .03); };
+      row.appendChild(lb); row.appendChild(r);
+      if (id === 'user'){
+        cb.disabled = true;
+        var fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'audio/*,video/*,.mp3,.m4a,.mp4,.aac,.wav,.ogg'; fi.style.gridColumn = '1 / -1'; fi.style.fontSize = '.85rem';
+        fi.onchange = function(){
+          var f = fi.files && fi.files[0]; if (!f) return;
+          var url = URL.createObjectURL(f), t = new Audio();
+          msg('در حال بررسی فایل…', true);
+          t.preload = 'metadata';
+          t.onloadedmetadata = function(){
+            if (bgRun.user) stopBg('user', true);
+            if (userURL) URL.revokeObjectURL(userURL);
+            userURL = url; cb.disabled = false;
+            msg('فایل آماده شد: ' + f.name);
+            if (cb.checked) startBg(i);
+          };
+          t.onerror = function(){ URL.revokeObjectURL(url); msg('این فایل پخش‌شدنی نیست. mp3، m4a یا mp4 دارای صدا را امتحان کنید.'); };
+          t.src = url;
+        };
+        row.appendChild(fi);
+        var lp = document.createElement('label'); lp.className = 'sw'; lp.style.gridColumn = '1 / -1';
+        var lc = document.createElement('input'); lc.type = 'checkbox'; lc.checked = userLoop;
+        lc.onchange = function(){ userLoop = lc.checked; if (userEl) userEl.loop = userLoop; };
+        lp.appendChild(lc); lp.appendChild(document.createTextNode(' تکرار مداوم بعد از تمام شدن'));
+        row.appendChild(lp);
+      }
+      box.appendChild(row);
+    });
+  }
+
+  /* ---------- UI ---------- */
+  function updateTime(){
+    if (state === 'idle'){ $('#left').textContent = ''; $('#prog').style.transform = 'scaleX(0)'; return; }
+    var left = Math.max(0, Math.ceil(dur - elapsed));
+    $('#left').textContent = fmt(left) + ' ثانیه مانده' + (tEnd !== null && ctx ? ' · تایمر ' + mmss(Math.max(0, tEnd - ctx.currentTime)) : '');
+    $('#prog').style.transform = 'scaleX(' + Math.min(1, elapsed / dur) + ')';
+  }
+  function render(){
+    var idle = state === 'idle';
+    var p = $('#primary');
+    p.textContent = state === 'playing' ? 'مکث' : (state === 'paused' ? 'ادامه' : 'پخش');
+    p.disabled = !freqs.length;
+    $('#next').disabled = idle; $('#stop').disabled = idle;
+    $('#add').disabled = !idle; $('#addBtn').disabled = !idle; $('#clear').disabled = !idle || !parts[act].raw.length;
+
+    var f = idx >= 0 ? freqs[idx] : null;
+    $('#freq').innerHTML = (f === null ? '—' : fmt(f)) + '<small>هرتز</small>';
+    $('#pos').textContent = idle ? 'آماده پخش' : (state === 'paused' ? 'مکث · ' : '') + 'فرکانس ' + fmt(idx + 1) + ' از ' + fmt(freqs.length);
+    $('#hint').textContent = (f !== null && f < 100) ? 'گوشی و بلندگوهای کوچک زیر ۱۰۰ هرتز ضعیف پخش می‌کنند؛ با هدفون بهتر شنیده می‌شود.' : '';
+    var pa = parts[act];
+    $('#count').textContent = fmt(pa.raw.length) + ' فرکانس در این بخش';
+    $('#qcount').textContent = fmt(freqs.length) + ' فرکانس در فهرست پخش';
+    $('#revnum').checked = revNums; $('#revnum').disabled = !idle; $('#rev38').disabled = !idle; $('#onlyprime').checked = onlyPrime; $('#onlyprime').disabled = !idle; $('#delUnsel').disabled = !idle;
+    $('#only38').checked = only38; $('#only38').disabled = !idle;
+    $('#sort').checked = pa.sort;
+    var pn = $('#pname'); pn.placeholder = 'نام بخش (پیش‌فرض: بخش ' + fmt(act + 1) + ')';
+    if (document.activeElement !== pn) pn.value = pa.name || '';
+    $('#playPart').disabled = !idle || !pa.raw.length;
+    var tb = $('#tabs'); tb.innerHTML = '';
+    parts.forEach(function(q, i){
+      var tbn = document.createElement('button'); tbn.className = 'tab'; tbn.setAttribute('role', 'tab');
+      tbn.setAttribute('aria-selected', String(i === act));
+      tbn.textContent = pname(i) + ' · ' + fmt(q.raw.length);
+      tbn.onclick = function(){ act = i; render(); };
+      tb.appendChild(tbn);
+    });
+    var ad = document.createElement('button'); ad.className = 'tab'; ad.textContent = '＋ بخش جدید';
+    ad.onclick = function(){ parts.push({raw:[], sort:false}); sel.push(false); act = parts.length - 1; rebuild(); render(); };
+    tb.appendChild(ad);
+    var sb = $('#sel'); sb.innerHTML = '';
+    ord().forEach(function(i){
+      var q = parts[i];
+      var lb = document.createElement('label'), c = document.createElement('input'); c.type = 'checkbox'; c.checked = !!sel[i]; c.disabled = !idle;
+      c.onchange = function(){ sel[i] = c.checked; rebuild(); render(); };
+      lb.appendChild(c); lb.appendChild(document.createTextNode(' ' + pname(i) + ' (' + fmt(q.raw.length) + ')'));
+      sb.appendChild(lb);
+    });
+    var pb = $('#plists'); pb.innerHTML = '';
+    var hh = document.createElement('div'); hh.style.cssText = 'font-size:.85rem;color:var(--muted);margin:12px 0 2px'; hh.textContent = 'فهرست‌های پیش‌فرض (نمایش و ویرایش)'; pb.appendChild(hh);
+    PLISTS.forEach(function(L){
+      var id = L.id, cur = plist[id];
+      var det = document.createElement('details'); det.open = !!openP[id]; det.style.padding = '4px 0 8px';
+      det.addEventListener('toggle', function(){ openP[id] = det.open; });
+      var sm = document.createElement('summary'); sm.textContent = L.n + ' — ' + fmt(cur.length) + ' عدد' + (L.edit ? '' : ' (ثابت)');
+      sm.style.cssText = 'cursor:pointer;color:var(--muted);font-size:.9rem'; det.appendChild(sm);
+      var ul2 = document.createElement('ul'); ul2.className = 'chips';
+      cur.forEach(function(v){
+        var li = document.createElement('li'); li.className = 'chip';
+        var b1 = document.createElement('button'); b1.textContent = fmt(v); b1.disabled = true; b1.style.cursor = 'default'; b1.style.color = 'inherit'; li.appendChild(b1);
+        if (idle && L.edit){
+          var x = document.createElement('button'); x.className = 'x'; x.textContent = '×'; x.setAttribute('aria-label', 'حذف ' + fmt(v));
+          x.onclick = function(){ var j = plist[id].indexOf(v); if (j >= 0) plist[id].splice(j, 1); rebuild(); render(); };
+          li.appendChild(x);
+        }
+        ul2.appendChild(li);
+      });
+      det.appendChild(ul2);
+      if (L.add){
+        var ar = document.createElement('div'); ar.style.cssText = 'display:flex;gap:8px;margin:8px 0';
+        var ai = document.createElement('input'); ai.className = 'field'; ai.setAttribute('inputmode', 'decimal'); ai.setAttribute('enterkeyhint', 'done');
+        ai.setAttribute('autocomplete', 'off'); ai.setAttribute('data-add', id); ai.style.flex = '1'; ai.disabled = !idle;
+        ai.placeholder = 'افزودن فرکانس دلخواه به این فهرست'; ai.setAttribute('aria-label', 'افزودن فرکانس به ' + L.n);
+        var ab = document.createElement('button'); ab.className = 'btn'; ab.textContent = 'افزودن'; ab.disabled = !idle;
+        var go = function(){
+          var r = parse(ai.value);
+          if (!r.ok.length && !r.bad) return;
+          var added = 0;
+          r.ok.forEach(function(v){ if (plist[id].indexOf(v) < 0){ plist[id].push(v); added++; } });
+          plist[id].sort(function(a, b){ return a - b; });
+          openP[id] = true; rebuild(); render();
+          var nx = document.querySelector('[data-add="' + id + '"]'); if (nx) nx.focus();
+          var m2 = [];
+          if (added) m2.push(fmt(added) + ' فرکانس اضافه شد.');
+          if (r.ok.length - added) m2.push(fmt(r.ok.length - added) + ' عدد از قبل بود.');
+          if (r.bad) m2.push(fmt(r.bad) + ' ورودی نامعتبر بود.');
+          msg(m2.join(' '));
+        };
+        ab.addEventListener('pointerdown', function(e){ e.preventDefault(); });
+        ab.onclick = go;
+        ai.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); go(); } });
+        ar.appendChild(ai); ar.appendChild(ab); det.appendChild(ar);
+      }
+      if (L.edit){
+        var rb = document.createElement('button'); rb.className = 'btn'; rb.textContent = 'افزودن همهٔ عددهای پیش‌فرض (بازگرداندن حذف‌شده‌ها)'; rb.style.cssText = 'padding:8px 14px;font-size:.88rem;font-weight:400'; rb.disabled = !idle;
+        rb.onclick = function(){
+          var m = L.a.filter(function(v){ return plist[id].indexOf(v) < 0; }).length;
+          var ex = plist[id].filter(function(v){ return L.a.indexOf(v) < 0; });
+          plist[id] = L.a.concat(ex).sort(function(a, b){ return a - b; }); rebuild(); render();
+          msg(m ? fmt(m) + ' عدد برگشت.' : 'همهٔ عددها از قبل هست.');
+        };
+        det.appendChild(rb);
+      }
+      pb.appendChild(det);
+    });
+    $('#solfT').checked = !!presetSel.solf; $('#solfT').disabled = !idle;
+    $('#rangeT').checked = rangeOn; $('#rangeT').disabled = !idle;
+    $('#pr650T').checked = !!presetSel.pr650; $('#pr650T').disabled = !idle;
+    $('#s10T').checked = !!presetSel.s10; $('#s10T').disabled = !idle;
+    document.querySelectorAll('input[name="m38"]').forEach(function(r){ r.checked = r.value === mode38; r.disabled = !idle; });
+    document.querySelectorAll('input[name="mpr"]').forEach(function(r){ r.checked = r.value === modePrime; r.disabled = !idle; });
+    $('#selAll').disabled = !idle; $('#selNone').disabled = !idle; $('#delPart').disabled = !idle;
+    $('#delAll').disabled = !idle;
+    document.querySelectorAll('#combo input').forEach(function(r){ r.checked = r.value === combo; r.disabled = !idle; });
+
+    function fill(ul, list, removable){
+      ul.innerHTML = '';
+      if (!list.length){
+        var e = document.createElement('li'); e.className = 'empty';
+        e.textContent = removable ? 'هنوز فرکانسی در این بخش نیست.' : 'فهرست پخش خالی است؛ یک بخش را انتخاب کنید.';
+        ul.appendChild(e);
+      }
+      list.forEach(function(v, i){
+        var li = document.createElement('li'); li.className = 'chip' + (!removable && i === idx ? ' on' : '');
+        var b = document.createElement('button'); b.textContent = fmt(v);
+        if (removable || idle){ b.disabled = true; b.style.cursor = 'default'; b.style.color = 'inherit'; }
+        else { b.setAttribute('aria-label', 'پخش ' + fmt(v) + ' هرتز'); b.onclick = function(){ jump(i); }; }
+        li.appendChild(b);
+        if (removable && idle){
+          var x = document.createElement('button'); x.className = 'x'; x.textContent = '×'; x.setAttribute('aria-label', 'حذف ' + fmt(v));
+          x.onclick = function(){ var j = pa.raw.indexOf(v); if (j >= 0) pa.raw.splice(j, 1); rebuild(); render(); };
+          li.appendChild(x);
+        }
+        ul.appendChild(li);
+      });
+    }
+    fill($('#pchips'), pa.sort ? sortedCopy(pa.raw) : pa.raw, true);
+    var qu = $('#chips'); qu.innerHTML = '';
+    if (!freqs.length){
+      var qe = document.createElement('li'); qe.className = 'empty'; qe.textContent = 'فهرست پخش خالی است؛ یک بخش را انتخاب کنید.'; qu.appendChild(qe);
+    }
+    var off = 0;
+    groups.forEach(function(g){
+      if (!g.a.length) return;
+      var h = document.createElement('li'); h.className = 'grp'; h.textContent = g.n + ' (' + fmt(g.a.length) + ')'; qu.appendChild(h);
+      g.a.forEach(function(v, j){
+        var gi = off + j, li = document.createElement('li');
+        li.className = 'chip' + (gi === idx ? ' on' : '') + (revSet[v] ? ' rv' : '');
+        var b = document.createElement('button'); b.textContent = fmt(v);
+        if (idle){ b.disabled = true; b.style.cursor = 'default'; b.style.color = 'inherit'; }
+        else { b.setAttribute('aria-label', 'پخش ' + fmt(v) + ' هرتز'); b.onclick = function(){ jump(gi); }; }
+        li.appendChild(b); qu.appendChild(li);
+      });
+      off += g.a.length;
+    });
+    updateTime(); kick(); scheduleSave();
+  }
+  function syncPresets(){
+    document.querySelectorAll('#presets .btn').forEach(function(b){ b.setAttribute('aria-pressed', String(parseFloat(b.dataset.s) === dur)); });
+  }
+  function setDur(v){
+    if (!(v >= 1)) return;
+    v = Math.min(3600, v);
+    if (v !== dur){ dur = v; syncPresets(); reschedule(); } else syncPresets();
+  }
+
+  /* ---------- events ---------- */
+  $('#primary').onclick = function(){ if (state === 'idle') start(); else if (state === 'playing') pause(); else resume(); };
+  $('#next').onclick = advance;
+  $('#stop').onclick = function(){ stop(); };
+
+  function addFrom(text, box){
+    var r = parse(text);
+    if (!r.ok.length && !r.bad){ return false; }
+    parts[act].raw = parts[act].raw.concat(r.ok); rebuild();
+    var notes = [];
+    if (r.ok.length) notes.push(fmt(r.ok.length) + ' فرکانس اضافه شد.');
+    if (r.bad) notes.push(fmt(r.bad) + ' ورودی نامعتبر بود (عدد بین ۱ تا ۲۰٬۰۰۰).');
+    msg(notes.join(' '));
+    box.value = '';
+    render();
+    return true;
+  }
+  function addOne(){ addFrom($('#add').value, $('#add')); $('#add').focus(); }
+  $('#addBtn').addEventListener('pointerdown', function(e){ e.preventDefault(); });
+  $('#addBtn').onclick = addOne;
+  $('#add').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); addOne(); } });
+  $('#bulkBtn').onclick = function(){ addFrom($('#bulk').value, $('#bulk')); };
+  $('#clear').onclick = function(){ parts[act].raw = []; rebuild(); render(); msg('این بخش خالی شد. تا «ذخیره همه» را نزنید، نسخهٔ ذخیره‌شده تغییر نمی‌کند.'); };
+
+  $('#presets').addEventListener('click', function(e){
+    var b = e.target.closest('.btn'); if (!b) return;
+    var v = parseFloat(b.dataset.s); setDur(v); $('#dur').value = fmt(v);
+  });
+  $('#dur').addEventListener('change', function(){
+    var v = parseFloat(toLatin($('#dur').value));
+    if (v >= 1) setDur(v);
+    $('#dur').value = fmt(dur);
+  });
+  $('#loop').onchange = function(){
+    loop = this.checked;
+    if (loop && timerOn){ timerOn = false; $('#tmr').checked = false; applyTimer(); msg('تایمر خاموش شد، چون تکرار و تایمر هم‌زمان کار نمی‌کنند.'); }
+    reschedule();
+  };
+  $('#tmr').onchange = function(){
+    timerOn = this.checked;
+    if (timerOn && loop){ loop = false; $('#loop').checked = false; msg('تکرار خاموش شد، چون تایمر روشن است.'); }
+    reschedule(); applyTimer();
+  };
+  $('#tmin').addEventListener('change', function(){
+    var v = parseFloat(toLatin($('#tmin').value));
+    if (v >= 1) tmin = Math.min(1440, v);
+    $('#tmin').value = fmt(tmin);
+    if (timerOn) applyTimer();
+  });
+  $('#sort').onchange = function(){
+    parts[act].sort = this.checked; rebuild();
+    if (state !== 'idle'){ if (freqs.length) schedule(0, 0); updateMedia(); }
+    render();
+  };
+  $('#selAll').onclick = function(){ if (state !== 'idle') return; sel = parts.map(function(){ return true; }); rebuild(); render(); };
+  $('#selNone').onclick = function(){ if (state !== 'idle') return; presetSel = {f38:false, solf:false, p441:false, pr650:false, s10:false}; sel = parts.map(function(){ return false; }); rebuild(); render(); };
+  var delT = null;
+  $('#delPart').onclick = function(){
+    if (state !== 'idle') return;
+    var b = this;
+    if (parts.length <= 1){ msg('حداقل یک بخش باید بماند.'); return; }
+    if (!delT){ b.textContent = 'مطمئنید؟ دوباره بزنید'; delT = setTimeout(function(){ delT = null; b.textContent = 'حذف این بخش'; }, 3000); return; }
+    clearTimeout(delT); delT = null; b.textContent = 'حذف این بخش';
+    parts.splice(act, 1); sel.splice(act, 1); act = Math.min(act, parts.length - 1);
+    rebuild(); render(); msg('بخش حذف شد.');
+  };
+  document.querySelectorAll('#combo input').forEach(function(r){ r.onchange = function(){ combo = r.value; rebuild(); render(); }; });
+  $('#playPart').onclick = function(){ if (state !== 'idle') return; sel = parts.map(function(){ return false; }); sel[act] = true; rebuild(); render(); start(); };
+  $('#bkCopy').onclick = function(){
+    var o = stateObj(); o.t = Date.now(); var t = JSON.stringify(o); $('#bk').value = t;
+    copyText(t).then(function(){ msg('پشتیبان کامل کپی شد؛ در Notes بچسبانید.'); }, function(){ var b = $('#bk'); b.focus(); b.select(); msg('کپی خودکار ممکن نشد؛ متن انتخاب‌شده را دستی کپی کنید.'); });
+  };
+  $('#bkRestore').onclick = function(){
+    if (state !== 'idle'){ msg('اول پخش را متوقف کنید.'); return; }
+    try{
+      var d = JSON.parse($('#bk').value.trim());
+      if (!d || typeof d !== 'object' || !(d.parts || d.pl)) throw 0;
+      applyState(d); syncUI(); lastSaved = ''; baseJson = ''; autoSave(); msg('پشتیبان بازیابی شد.');
+    }catch(e){ msg('متن پشتیبان معتبر نیست.'); }
+  };
+  $('#anim').onchange = function(){ animOn = this.checked; kick(); };
+  $('#pp').onchange = function(){ pingpong = this.checked; reschedule(); };
+  $('#lock').onchange = function(){ lockMode = this.checked; route(); };
+  $('#rev38').onchange = function(){ if (state !== 'idle'){ this.checked = rev38; return; } rev38 = this.checked; rebuild(); render(); };
+  $('#only38').onchange = function(){ if (state !== 'idle'){ this.checked = only38; return; } only38 = this.checked; rebuild(); render(); tickMsg(only38, mode38, cnt38, 'عدد ۳ و ۸دار'); };
+  function tickMsg(on, mode, cnt, what){
+    msg(on ? (mode === 'col' ? (cnt ? fmt(cnt) + ' ' + what + ' از بخش‌های تیک‌خورده جمع شد.' : 'در بخش‌های تیک‌خورده عددی از این نوع نیست (اول بخش‌ها را تیک بزنید).') : fmt(cnt) + ' عدد پیش‌فرض آماده پخش شد.') : '');
+  }
+  $('#onlyprime').onchange = function(){ if (state !== 'idle'){ this.checked = onlyPrime; return; } onlyPrime = this.checked; rebuild(); render(); tickMsg(onlyPrime, modePrime, cntPr, 'عدد اول'); };
+  $('#rangeT').onchange = function(){
+    if (state !== 'idle'){ this.checked = rangeOn; return; }
+    rangeOn = this.checked; rebuild(); render();
+    msg(rangeOn ? (cntR ? fmt(cntR) + ' فرکانس بین ۴۵۰ و ۶۵۰ از بخش‌های تیک‌خورده جمع شد.' : 'در بخش‌های تیک‌خورده فرکانسی بین ۴۵۰ و ۶۵۰ نیست (اول بخش‌ها را تیک بزنید).') : '');
+  };
+  $('#pr650T').onchange = function(){ if (state !== 'idle'){ this.checked = !!presetSel.pr650; return; } presetSel.pr650 = this.checked; rebuild(); render(); };
+  $('#s10T').onchange = function(){ if (state !== 'idle'){ this.checked = !!presetSel.s10; return; } presetSel.s10 = this.checked; rebuild(); render(); };
+  $('#solfT').onchange = function(){ if (state !== 'idle'){ this.checked = !!presetSel.solf; return; } presetSel.solf = this.checked; rebuild(); render(); };
+  document.querySelectorAll('input[name="m38"]').forEach(function(r){ r.onchange = function(){ if (state !== 'idle') return; mode38 = r.value; rebuild(); render(); tickMsg(only38, mode38, cnt38, 'عدد ۳ و ۸دار'); }; });
+  document.querySelectorAll('input[name="mpr"]').forEach(function(r){ r.onchange = function(){ if (state !== 'idle') return; modePrime = r.value; rebuild(); render(); tickMsg(onlyPrime, modePrime, cntPr, 'عدد اول'); }; });
+  $('#revnum').onchange = function(){ if (state !== 'idle'){ this.checked = revNums; return; } revNums = this.checked; rebuild(); render();
+    msg(revNums ? (famInfo.n ? fmt(famInfo.n) + ' عدد در ' + fmt(famInfo.fams) + ' گروه هم‌چینش جمع شد.' : 'عددی پیدا نشد که چینش دیگرِ همان ارقام هم در بخش‌ها باشد.') : 'جمع‌کردن هم‌رقم‌ها برداشته شد.');
+  };
+  var delU = null;
+  $('#delUnsel').onclick = function(){
+    if (state !== 'idle') return;
+    var b = this, n = sel.filter(function(x){ return !x; }).length;
+    if (!n){ msg('همهٔ بخش‌ها انتخاب شده‌اند.'); return; }
+    if (n >= parts.length){ msg('هیچ بخشی انتخاب نشده؛ حذف ممکن نیست.'); return; }
+    if (!delU){
+      b.textContent = 'حذف ' + fmt(n) + ' بخش؟ دوباره بزنید';
+      delU = setTimeout(function(){ delU = null; b.textContent = 'حذف بخش‌های انتخاب‌نشده'; }, 3500);
+      return;
+    }
+    clearTimeout(delU); delU = null; b.textContent = 'حذف بخش‌های انتخاب‌نشده';
+    var np = [], ns = [];
+    parts.forEach(function(q, i){ if (sel[i]){ np.push(q); ns.push(true); } });
+    parts = np; sel = ns; act = Math.min(act, parts.length - 1);
+    rebuild(); render(); msg(fmt(n) + ' بخش حذف شد.');
+  };
+  var delA = null;
+  $('#delAll').onclick = function(){
+    if (state !== 'idle') return;
+    var b = this;
+    if (!delA){
+      b.textContent = 'همهٔ ' + fmt(parts.length) + ' بخش پاک شود؟ دوباره بزنید';
+      delA = setTimeout(function(){ delA = null; b.textContent = 'پاک‌کردن همهٔ بخش‌ها'; }, 4000);
+      return;
+    }
+    clearTimeout(delA); delA = null; b.textContent = 'پاک‌کردن همهٔ بخش‌ها';
+    parts = [{raw:[], sort:false, name:''}]; sel = [true]; act = 0;
+    rebuild(); render(); msg('همهٔ بخش‌ها پاک شد.');
+  };
+  $('#pname').addEventListener('input', function(){ parts[act].name = this.value; render(); });
+  function copyText(t){
+    return new Promise(function(res, rej){
+      function fb(){
+        try{
+          var a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+          document.body.appendChild(a); a.focus(); a.select(); a.setSelectionRange(0, t.length);
+          var ok = document.execCommand('copy'); document.body.removeChild(a);
+          if (ok) res(); else rej();
+        }catch(e){ rej(); }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(res, fb); else fb();
+    });
+  }
+  [$('#copyBtn')].forEach(function(b){
+    b.onclick = function(){
+      var i = act, l = parts[i].raw;
+      if (!l.length){ msg(pname(i) + ' خالی است.'); return; }
+      var t = l.join('\n');
+      copyText(t).then(function(){
+        msg(pname(i) + ' کپی شد (' + fmt(l.length) + ' فرکانس). حالا در Notes بچسبانید.');
+      }, function(){
+        var bk = $('#bulk'); bk.value = t; document.querySelector('.bulk').open = true; bk.focus(); bk.select();
+        msg('کپی خودکار ممکن نشد. متن انتخاب شده است؛ دستی کپی کنید.');
+      });
+    };
+  });
+  $('#pasteBtn').onclick = function(){
+    if (state !== 'idle'){ msg('برای چسباندن، اول پخش را متوقف کنید.'); return; }
+    function manual(){ document.querySelector('.bulk').open = true; $('#bulk').focus(); msg('متن را در کادر چندتایی بچسبانید و «افزودن همه» را بزنید.'); }
+    if (navigator.clipboard && navigator.clipboard.readText){
+      navigator.clipboard.readText().then(function(t){ if (!addFrom(t, {value:''})) msg('در کلیپ‌بورد عددی پیدا نشد.'); }, manual);
+    } else manual();
+  };
+  document.querySelectorAll('#waves input').forEach(function(r){ r.onchange = function(){ wave = r.value; reschedule(); }; });
+  $('#vol').oninput = function(){
+    vol = this.value / 100;
+    if (master) master.gain.setTargetAtTime(vol, ctx.currentTime, 0.02);
+  };
+
+  $('#save').onclick = function(){
+    try{
+      localStorage.setItem(KEY, JSON.stringify({parts:parts, sel:sel, combo:combo, lock:lockMode, dur:dur, loop:loop, vol:vol, timer:timerOn, tmin:tmin, wave:wave, bgOn:bgOn, bgVol:bgVol}));
+      msg('فهرست ذخیره شد و دفعهٔ بعد خودکار بارگذاری می‌شود.');
+    }catch(e){ msg('ذخیره در این مرورگر ممکن نیست.'); }
+  };
+  var lastSaved = '', loadT = 0, baseJson = '', ready = false, dbRead = false, dbDoc = null, dbBusy = false, dbPending = null;
+  function setSt(t){ var e = $('#syncst'); if (e) e.textContent = t; }
+  function stateObj(){
+    return {v:3, lkv:2, psel:presetSel, pl:plist, an:animOn, rg:rangeOn, o38:only38, r38:rev38, pp:pingpong, m38:mode38, mpr:modePrime, rn:revNums, op:onlyPrime, parts:parts, sel:sel, combo:combo, lock:lockMode, dur:dur, loop:loop, vol:vol, timer:timerOn, tmin:tmin, wave:wave, bgOn:bgOn, bgVol:bgVol, uloop:userLoop};
+  }
+  function pushDb(o){
+    dbPending = o;
+    if (dbBusy || !dbDoc || !dbRead) return;
+    dbBusy = true; var x = dbPending; dbPending = null;
+    var ok = function(){ dbBusy = false; setSt('ذخیرهٔ حساب: فعال ✓'); if (dbPending) pushDb(dbPending); };
+    var bad = function(e){ dbBusy = false; setSt('ذخیرهٔ حساب ناموفق: ' + String((e && (e.message || e.code)) || e).slice(0, 80)); };
+    try{ dbDoc.set({json: JSON.stringify(x), t: x.t || 0}).then(ok, bad); }catch(e){ bad(e); }
+  }
+  var saveT = null;
+  function scheduleSave(){ clearTimeout(saveT); saveT = setTimeout(autoSave, 400); }
+  function idbPut(txt){
+    try{
+      var rq = indexedDB.open('hz', 1);
+      rq.onupgradeneeded = function(){ rq.result.createObjectStore('kv'); };
+      rq.onsuccess = function(){ try{ rq.result.transaction('kv', 'readwrite').objectStore('kv').put(txt, 'state'); }catch(e){} };
+    }catch(e){}
+  }
+  function idbGet(cb){
+    try{
+      var rq = indexedDB.open('hz', 1);
+      rq.onupgradeneeded = function(){ rq.result.createObjectStore('kv'); };
+      rq.onerror = function(){ cb(null); };
+      rq.onsuccess = function(){
+        try{ var g = rq.result.transaction('kv').objectStore('kv').get('state'); g.onsuccess = function(){ cb(g.result || null); }; g.onerror = function(){ cb(null); }; }
+        catch(e){ cb(null); }
+      };
+    }catch(e){ cb(null); }
+  }
+  function autoSave(){
+    try{
+      var o = stateObj(), j = JSON.stringify(o);
+      if (j === lastSaved) return;
+      if (!ready && j === baseJson) return;
+      lastSaved = j; o.t = Date.now();
+      var txt = JSON.stringify(o), okLocal = true;
+      try{ localStorage.setItem(KEY, txt); }catch(e){ okLocal = false; }
+      idbPut(txt);
+      if (!dbDoc){
+        var dt = new Date();
+        setSt(okLocal ? 'ذخیره شد ✓ ' + fmt(dt.getHours()) + ':' + (dt.getMinutes() < 10 ? '۰' : '') + fmt(dt.getMinutes()) : '⚠ ذخیره در حافظهٔ مرورگر ممکن نشد؛ از «پشتیبان کامل» استفاده کنید.');
+      }
+      pushDb(o);
+    }catch(e){}
+  }
+  $('#save').onclick = function(){ lastSaved = ''; autoSave(); msg('ذخیره شد. ذخیره به‌صورت خودکار هم انجام می‌شود.'); };
+  setInterval(autoSave, 5000);
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) autoSave(); });
+  window.addEventListener('pagehide', autoSave);
+  function applyState(d){
+    try{
+      var okf = function(a){ return Array.isArray(a) ? a.filter(function(v){ return v >= 1 && v <= MAXHZ; }) : []; };
+      if (Array.isArray(d.parts) && d.parts.length){
+        var src = d.parts.map(function(q, i){ return {q:q, i:i}; }).filter(function(x){ return !(x.q && (x.q.preset === 'c38' || x.q.preset === 'f38' || x.q.preset === 'p441')); });
+        if (!src.length){ parts = [{raw:[], sort:false, name:''}]; sel = [true]; }
+        else {
+          parts = src.map(function(x){ var q = x.q; return {raw: okf(q && q.raw), sort: !!(q && q.sort), name: (q && typeof q.name === 'string') ? q.name.slice(0, 40) : '', preset: (q && (q.preset === 'f38' || q.preset === 'p441')) ? q.preset : ''}; });
+          sel = src.map(function(x){ return Array.isArray(d.sel) ? !!d.sel[x.i] : x.i === 0; });
+        }
+        act = Math.max(0, Math.min(act, parts.length - 1));
+      } else if (Array.isArray(d.freqs)){ parts[0].raw = okf(d.freqs); parts[0].sort = !!d.sort; }
+      if (d.pl && typeof d.pl === 'object') ['f38', 'solf', 'p441', 'pr650', 's10'].forEach(function(id){ if (Array.isArray(d.pl[id])) plist[id] = okf(d.pl[id]); });
+      if (d.psel && typeof d.psel === 'object') presetSel = {f38: !!d.psel.f38, solf: !!d.psel.solf, p441: !!d.psel.p441, pr650: !!d.psel.pr650, s10: !!d.psel.s10};
+      if (d.combo === 'merge' || d.combo === 'seq') combo = d.combo;
+      if (d.lkv === 2) lockMode = d.lock === true;
+      timerOn = !!d.timer; if (d.tmin >= 1) tmin = Math.min(1440, d.tmin); if (LV[d.wave]) wave = d.wave;
+      if (d.bgOn && typeof d.bgOn === 'object') bgOn = d.bgOn;
+      if (d.bgVol && typeof d.bgVol === 'object') bgVol = d.bgVol;
+      if (d.dur >= 1) dur = Math.min(3600, d.dur);
+      if (!d.v && d.dur === 30) dur = 38;
+      loop = !!d.loop; if (loop && timerOn) timerOn = false;
+      if (typeof d.uloop === 'boolean') userLoop = d.uloop;
+      animOn = !!d.an; rangeOn = !!d.rg; only38 = !!d.o38; rev38 = !!d.r38; pingpong = !!d.pp; mode38 = d.m38 === 'col' ? 'col' : 'def'; modePrime = d.mpr === 'col' ? 'col' : 'def'; revNums = !!d.rn; onlyPrime = !!d.op; if (d.psel){ if (d.psel.f38) only38 = true; if (d.psel.p441) onlyPrime = true; }
+      if (d.vol >= 0 && d.vol <= 1) vol = d.vol;
+    }catch(e){}
+  }
+  function load(){
+    try{
+      var d = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (d){ loadT = d.t || 0; applyState(d); }
+    }catch(e){}
+  }
+  function syncUI(){
+    $('#dur').value = fmt(dur); $('#loop').checked = loop; $('#vol').value = Math.round(vol * 100);
+    $('#rev38').checked = rev38; $('#pp').checked = pingpong; $('#anim').checked = animOn; $('#lock').checked = lockMode; $('#tmr').checked = timerOn; $('#tmin').value = fmt(tmin);
+    document.querySelectorAll('#waves input').forEach(function(r){ r.checked = r.value === wave; });
+    syncPresets();
+    $('#bglist').innerHTML = ''; buildBg();
+    rebuild(); render();
+  }
+  /* ذخیرهٔ پایدار روی حساب (در کنار حافظهٔ مرورگر) */
+  (function(){
+    var tries = 0;
+    setTimeout(function(){ ready = true; }, 12000);
+    function giveUp(t){ ready = true; setSt(t); }
+    (function go(){
+      if (!window.claude || !window.claude.use){
+        if (++tries < 10){ setTimeout(go, 500); return; }
+        giveUp('ذخیره در همین مرورگر انجام می‌شود. برای پشتیبان، از «کپی این بخش» استفاده کنید.'); return;
+      }
+      setSt('ذخیرهٔ حساب: در حال اتصال…');
+      Promise.all([window.claude.use('db'), window.claude.use('user')]).then(function(r){
+        var db = r[0], user = r[1];
+        if (!db || !user){ giveUp('ذخیرهٔ حساب فعال نیست (اجازه داده نشد).'); return; }
+        return user.id().then(function(id){
+          if (!id){ giveUp('ذخیرهٔ حساب: شناسهٔ کاربر پیدا نشد.'); return; }
+          dbDoc = db.doc('data/users/' + id + '/state');
+          return dbDoc.get().then(function(snap){
+            var rd = null;
+            if (snap.exists){ try{ rd = JSON.parse(snap.data().json); }catch(e){} }
+            var untouched = JSON.stringify(stateObj()) === baseJson;
+            dbRead = true; ready = true;
+            if (rd && (rd.t || 0) > loadT && untouched && state === 'idle'){
+              applyState(rd); loadT = rd.t || 0; dbPending = null;
+              lastSaved = JSON.stringify(stateObj()); baseJson = lastSaved;
+              try{ var o = stateObj(); o.t = rd.t; localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){}
+              syncUI(); setSt('ذخیرهٔ حساب: فعال ✓ — فهرست‌ها از حساب برگشت.');
+            } else {
+              var o2 = stateObj(); o2.t = Date.now(); lastSaved = JSON.stringify(stateObj()); pushDb(o2);
+            }
+          });
+        });
+      }).catch(function(e){ giveUp('ذخیرهٔ حساب ناموفق: ' + String((e && (e.message || e.code)) || e).slice(0, 80)); });
+    })();
+  })();
+
+  function loopDraw(){ draw(performance.now()); animT = (animOn && state === 'playing' && !document.hidden) ? setTimeout(loopDraw, 130) : null; }
+  function kick(){ if (animT) return; loopDraw(); }
+  /* ---------- waveform ---------- */
+  function shp(u){
+    var fr = u - Math.floor(u);
+    if (wave === 'triangle') return 4 * Math.abs(fr - .5) - 1;
+    if (wave === 'square') return fr < .5 ? 1 : -1;
+    if (wave === 'sawtooth') return 2 * fr - 1;
+    return Math.sin(2 * Math.PI * u);
+  }
+  var cv = $('#wave'), g2 = cv.getContext('2d'), lastTs = 0, waveCol = '#A9A2FF', colTs = -5000;
+  var animOn = false, animT = null;
+  function draw(ts){
+    if (document.hidden) return;
+    var dt = Math.min(0.2, (ts - lastTs) / 1000); lastTs = ts;
+    var dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)){ cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    g2.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g2.clearRect(0, 0, w, h);
+    if (ts - colTs > 2000){ waveCol = getComputedStyle(document.documentElement).getPropertyValue('--wave').trim() || '#A9A2FF'; colTs = ts; }
+    g2.strokeStyle = 'rgba(255,255,255,.14)'; g2.lineWidth = 1;
+    g2.beginPath(); g2.moveTo(0, h / 2); g2.lineTo(w, h / 2); g2.stroke();
+    var f = idx >= 0 ? freqs[idx] : 0;
+    if (!f) return;
+    var cycles = 2 + 10 * Math.log(f) / Math.log(MAXHZ);
+    if (animOn && state === 'playing' && !reduce) phase += dt * 6;
+    var amp = h * (state === 'paused' ? 0.2 : 0.36);
+    g2.strokeStyle = waveCol; g2.lineWidth = 2.5; g2.lineCap = 'round'; g2.lineJoin = 'round';
+    g2.beginPath();
+    for (var x = 0; x <= w; x += 4){
+      var y = h / 2 - amp * shp(cycles * x / w - phase / (2 * Math.PI));
+      if (x === 0) g2.moveTo(x, y); else g2.lineTo(x, y);
+    }
+    g2.stroke();
+  }
+
+  initMedia(); load(); syncUI(); baseJson = JSON.stringify(stateObj());
+  try{ if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+  if (!loadT){
+    idbGet(function(txt){
+      if (!txt) return;
+      try{
+        var d = JSON.parse(txt);
+        if ((d.t || 0) > loadT && JSON.stringify(stateObj()) === baseJson && state === 'idle'){
+          applyState(d); loadT = d.t || 0; lastSaved = JSON.stringify(stateObj()); baseJson = lastSaved; syncUI();
+          setSt('بازیابی از حافظهٔ پشتیبان ✓');
+        }
+      }catch(e){}
+    });
+  } kick();
+})();
+</script>
+</body>
+</html>
